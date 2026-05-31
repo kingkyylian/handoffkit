@@ -5,13 +5,37 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D22-43853d.svg)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-HandoffKit is the clean handoff packet for interrupted AI coding sessions.
+HandoffKit creates a clean resume packet when an AI coding session gets interrupted.
 
-It turns messy AI-assisted coding work into a safe resume packet you can paste into Codex, Claude Code, Cursor, Gemini, ChatGPT, or another agent. It is a local-first TypeScript CLI: it inspects the current git repository, summarizes the live branch state, detects agent instruction files, finds package verification scripts, redacts likely secrets, and prints compact Markdown by default. It does not call any LLM API.
+Run it inside the repository you were working on. It collects the current git state, recent commits, changed files, agent instruction files, verification scripts, deterministic risk notes, and optional resume context into one paste-ready Markdown packet for Codex, Claude Code, Cursor, Gemini, ChatGPT, or another agent.
+
+It is local-first and deterministic: the CLI reads your local git/filesystem state, redacts likely secrets, and prints Markdown or JSON. It does not call an LLM API, upload your repository, create commits, or write files unless you explicitly ask for output, cache, checkpoint, import, or export.
+
+Use HandoffKit when the next agent needs the session state, not a full repo dump.
+
+## 2-Minute Quickstart
+
+From inside any git repository:
+
+```sh
+pnpm dlx @kingkyylian/handoffkit pack --goal "Continue this branch" --no-diff --budget 1800
+```
+
+Paste the generated packet into your next agent. It will include the live branch, status, recent commits, changed files, detected instruction files, package scripts, risk notes, scanner availability, and next-agent reminders.
+
+When you have an interrupted transcript or previous handoff file:
+
+```sh
+pnpm dlx @kingkyylian/handoffkit resume codex-transcript.txt --goal "Continue from the interrupted session"
+```
+
+`resume` turns labelled transcript notes into structured completed work, remaining work, failed commands, open questions, and verification state before merging that with the current repository state.
+
+Node.js 22 or newer is required.
 
 ## Why It Exists
 
-AI coding sessions get interrupted: context windows fill up, tools change, laptops sleep, a model gets stuck, or work needs to move from Claude Code to Codex or Cursor. The hard part is not feeding an entire repo to an agent. The hard part is explaining what happened on this branch and what the next agent should do.
+AI coding sessions get interrupted: context windows fill up, tools change, laptops sleep, a model gets stuck, or work needs to move from Claude Code to Codex or Cursor. The hard part is not feeding an entire repo to an agent. The hard part is explaining what happened on this branch, what already failed, and what the next agent should do first.
 
 HandoffKit creates a deterministic handoff packet with the pieces another assistant needs first:
 
@@ -23,30 +47,106 @@ HandoffKit creates a deterministic handoff packet with the pieces another assist
 - package manager and common verification scripts from `package.json`
 - best-effort redaction for likely secrets
 
+## What The Packet Looks Like
+
+This abbreviated shape is manually verified against current CLI output:
+
+````text
+# Handoff Packet
+
+## Goal
+Docs smoke
+
+## Repository
+- Repository: `handoffkit-docs-20`
+- Branch: `docs-readme-conversion-20`
+- Changed files: 2
+
+## Git Status
+```text
+## docs-readme-conversion-20...origin/main
+ M README.md
+ M ROADMAP.md
+```
+
+## Changed Files
+- `README.md`
+- `ROADMAP.md`
+
+## Package
+- Package: `@kingkyylian/handoffkit`
+- Package manager: `pnpm`
+- Verification scripts:
+  - `pnpm build`
+  - `pnpm test`
+  - `pnpm typecheck`
+  - `pnpm lint`
+  - `pnpm check`
+
+## Risk Notes
+- **low**: Documentation changed - Documentation-only changes still need examples, command names, and release instructions checked against the current CLI behavior.
+
+## Next Agent Notes
+- Use this packet as the starting context for the next coding session.
+- Verify commands locally before claiming completion.
+- This packet was generated from local git and filesystem state.
+- Likely secrets were redacted from generated output.
+- No LLM APIs were called.
+````
+
+Full patch text is omitted by default. Use `--include-diff` only when the next agent needs bounded tracked patches and safe untracked previews.
+
+## Resume Example
+
+Given a raw Codex-style transcript:
+
+```text
+Done this session
+- Added Codex raw transcript fixture
+
+Failed commands
+- pnpm check failed before fixture update
+
+Next steps
+1. Document transcript resume imports
+
+Verification
+- CI passed on main
+```
+
+`handoffkit resume tests/fixtures/resume/codex-raw-transcript.txt --goal "Docs resume smoke"` extracts the work state before producing a normal packet:
+
+```text
+## Resume State
+### Completed
+- Added Codex raw transcript fixture
+### Remaining
+- Document transcript resume imports
+### Failed Commands
+- pnpm check failed before fixture update
+### Open Questions
+None detected.
+### Verification
+- CI passed on main
+- Next safest action: Document transcript resume imports
+```
+
+That is the reason to use `resume` instead of pasting raw notes: the next assistant sees completed work, remaining work, failure history, and verification state in predictable sections.
+
 ## Positioning
 
 HandoffKit is not a repo ingestion tool. It is not trying to replace Repomix, Gitingest, or long-lived repo instruction tools.
 
 Its job is narrower: capture the live state of an interrupted AI coding session so another agent can resume without guessing.
 
-## Example Output
+| Need | Better fit |
+| --- | --- |
+| Hand off an in-progress branch, interrupted debugging session, or copied agent transcript | HandoffKit |
+| Feed a whole repository into a prompt or external summarizer | Repo ingestion tools |
+| Maintain durable project rules for every agent session | Agent instruction files or repo instruction tools |
+| Share a quick manual note with no local repo state | A short hand-written note |
 
-```text
-# HandoffKit Packet
-
-Goal: Continue the profile README and repo metadata polish.
-
-Repository: kingkyylian/handoffkit
-Branch: main
-Working tree: 2 modified files, 1 untracked file
-Recent commits: release notes, cache resume support, secret scanner status
-Detected instructions: AGENTS.md, CLAUDE.md, .github/copilot-instructions.md
-Verification scripts: typecheck, lint, test, build, check
-Risk notes: README/docs-only change; no runtime code changed.
-Next step: review the README diff, then run pnpm check before publishing.
-```
-
-The packet is deterministic Markdown or JSON generated from local git and filesystem state. Full patches are included only when `--include-diff` is selected.
+Use these tools together when it helps. HandoffKit can include instruction-file previews and compact branch state, but it intentionally does not replace durable project guidance or full-repo context tools.
 
 ## HandoffKit vs. Repo Instruction Tools
 
@@ -56,7 +156,7 @@ Use repo instruction tools to maintain durable agent rules. Use HandoffKit when 
 
 ## Current MVP
 
-The first release focuses on the minimum useful handoff:
+The current CLI focuses on the useful handoff surface:
 
 - local git state
 - changed files
@@ -66,7 +166,7 @@ The first release focuses on the minimum useful handoff:
 - package verification scripts
 - best-effort secret redaction
 
-It is useful today, but the goal is to become more than a prettier `git status`. See [ROADMAP.md](ROADMAP.md) for the next features that should make HandoffKit harder to replace with a manual paste.
+It is useful today, but the goal is to stay focused on interrupted-session handoff quality rather than becoming a generic repo dumper. See [ROADMAP.md](ROADMAP.md) for the next features that should make HandoffKit harder to replace with a manual paste.
 
 ## Install
 
@@ -88,8 +188,6 @@ For local development:
 pnpm install
 pnpm build
 ```
-
-Node.js 22 or newer is required.
 
 ## Usage
 

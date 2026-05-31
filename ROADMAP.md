@@ -4,6 +4,8 @@ HandoffKit is focused on one niche: clean handoff and resume packets for interru
 
 It should not become a generic repo-to-context dumper. Existing tools already cover that space well. The roadmap below prioritizes features that make handoff quality better than a manual paste.
 
+The product direction is session continuity: collect the branch state, prior transcript/checkpoint signal, verification state, and local safety notes that help a next agent continue without reconstructing the session from raw notes.
+
 ## Implemented MVP Surface
 
 These are implemented as local-first deterministic features:
@@ -141,7 +143,7 @@ Expected behavior:
 ## Next Up
 
 - Make `risk` rules richer by mapping changed files to common failure modes.
-- Add more resume rendering examples for cross-agent handoff packets.
+- Add more CLI-verified README and example snippets for cross-agent handoff packets.
 - Add configurable verification policy for teams that want stricter or looser script allowlists.
 - Add cache pruning and retention controls for `.handoffkit` artifacts.
 
