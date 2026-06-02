@@ -9,13 +9,14 @@ import { createRiskCommand } from "./commands/risk.js";
 import { createScanSecretsCommand } from "./commands/scan-secrets.js";
 import { createVerifyCommand } from "./commands/verify.js";
 import { formatCliError } from "./errors.js";
+import { CLI_VERSION } from "./version.js";
 
 const program = new Command()
   .name("handoffkit")
   .description("Create safe local handoff packets for AI-assisted coding sessions.")
   .summary("Create local-first AI coding session handoff packets.")
   .showHelpAfterError("(run with --help for usage)")
-  .version("0.6.0");
+  .version(CLI_VERSION);
 
 program.addCommand(createPackCommand());
 program.addCommand(createVerifyCommand());
