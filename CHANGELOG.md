@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- Fixed the published CLI version metadata so `handoffkit --version` reports the package version.
+- Added a regression test that keeps CLI version metadata aligned with `package.json`.
+
 ## 0.7.0
 
 - Added `handoffkit checkpoint save` for explicit timestamped progress checkpoints under `docs/checkpoints`.
